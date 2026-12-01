@@ -151,6 +151,12 @@
   .dist-row{display:flex;gap:10px}
   .dist-row label{flex:1;font-size:.7rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
   .dist-row input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:1rem;font-family:inherit}
+  .cf-topo{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+  .cf-check{min-width:30px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:1rem;color:transparent;cursor:pointer;transition:all .15s}
+  .cardio-bloco.feito .cf-check{background:var(--ok);border-color:var(--ok);color:#143314}
+  .cf-info{flex:1}
+  .cf-dica{font-size:.74rem;color:var(--muted);margin:10px 0 8px}
+  .cf-campos{margin-top:2px}
   .dia .km{font-size:.55rem;color:var(--cardio);line-height:1}
 </style>
 </head>
@@ -281,6 +287,49 @@ ordem.forEach(t=>{
  paginas.appendChild(p);
 });
 
+/* ---------- cardio final (treinos A/B/C) ---------- */
+const MODS={
+ esteira:{ic:'🚶',n:'Esteira',dica:'Caminhada inclinada (6-8%) ou corrida leve.',campos:[['dist','Distância (km)'],['incl','Inclinação (%)'],['tempo','Tempo (min)']]},
+ bike:{ic:'🚴',n:'Bicicleta',dica:'Resistência leve a moderada.',campos:[['dist','Distância (km)'],['tempo','Tempo (min)']]},
+ eliptico:{ic:'⚙️',n:'Elíptico',dica:'Ritmo constante e controlado.',campos:[['dist','Distância (km)'],['tempo','Tempo (min)']]},
+ corda:{ic:'🔁',n:'Corda de pular',dica:'Séries de 1 min + 20s de descanso.',campos:[['series','Séries'],['tempo','Tempo (min)']]}
+};
+const cfKey=(t,d)=>'cardio_final_'+(d||hojeStr())+'_'+t;
+const lerCF=(t,d)=>lerJSON(cfKey(t,d),{});
+const numVal=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isNaN(n)?0:n};
+function cardioFinalBloco(t){
+ const dados=lerCF(t);
+ const mod=MODS[dados.mod]?dados.mod:'esteira';
+ const M=MODS[mod];
+ const el=document.createElement('div');
+ el.className='cardio-bloco cf'+(dados.feito?' feito':'');
+ el.style.setProperty('--gcolor','var(--cardio)');
+ el.innerHTML=`<div class="cf-topo">
+   <div class="cf-check">✓</div>
+   <div class="cf-info"><h3>🏃 Cardio Final · 10 min</h3><p>Após os exercícios, 10 min de cardio em ritmo moderado.</p></div></div>
+  <div class="chips">${Object.entries(MODS).map(([k,m])=>`<div class="chip${k===mod?' sel':''}" data-mod="${k}">${m.ic} ${m.n}</div>`).join('')}</div>
+  <div class="cf-dica">💡 ${M.dica}</div>
+  <div class="dist-row cf-campos">${M.campos.map(([c,l])=>`<label>${l}<input type="text" inputmode="decimal" autocomplete="off" data-c="${c}" value="${(dados[mod+'_'+c]??'')}"></label>`).join('')}</div>`;
+ const salvar=nv=>{const d=Object.assign(lerCF(t),nv);store.set(cfKey(t),JSON.stringify(d))};
+ el.querySelector('.cf-check').addEventListener('click',()=>{
+  const d=lerCF(t);salvar({mod,feito:!d.feito});el.classList.toggle('feito');
+ });
+ el.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+  salvar({mod:ch.dataset.mod});el.replaceWith(cardioFinalBloco(t));
+ }));
+ el.querySelectorAll('input[data-c]').forEach(inp=>inp.addEventListener('input',()=>{
+  const nv={mod};nv[mod+'_'+inp.dataset.c]=inp.value.replace(',','.');salvar(nv);
+ }));
+ return el;
+}
+// km do dia (treino D ou cardio final de A/B/C)
+function kmDia(k){
+ const m=historico[k];if(!m)return 0;
+ if(m==='D')return numVal(store.get('treino_dist_D_'+k));
+ const d=lerCF(m,k);return (d.mod==='esteira'||d.mod==='bike'||d.mod==='eliptico')?numVal(d[d.mod+'_dist']):0;
+}
+const fmtKm=n=>(Math.round(n*10)/10).toString().replace('.',',');
+
 function montarTreino(t,abrir){
  const pag=document.getElementById('pag'+t);
  const feitos=new Set(checksHoje[t]||[]);
@@ -324,6 +373,7 @@ function montarTreino(t,abrir){
   }));
   pag.appendChild(c);
  });
+ pag.appendChild(cardioFinalBloco(t));
  const btn=document.createElement('button');
  btn.className='btnconcluir';btn.id='fim'+t;
  btn.addEventListener('click',()=>{
@@ -331,18 +381,6 @@ function montarTreino(t,abrir){
   ativar('CAL');
  });
  pag.appendChild(btn);
- // --- bloco cardio final (10 min) ---
- const cb=document.createElement('div');
- cb.className='cardio-bloco';
- cb.innerHTML=`<h3>🏃 Cardio Final · 10 min</h3>
-  <p>Após concluir os exercícios acima, realize 10 minutos de cardio em ritmo moderado.</p>
-  <div class="opcoes">
-   <div class="opcao">🚶 Esteira: caminhada inclinada (6-8%) ou corrida leve</div>
-   <div class="opcao">🚴 Bicicleta ergométrica: resistência leve a moderada</div>
-   <div class="opcao">⚙️ Elíptico: ritmo constante e controlado</div>
-   <div class="opcao">🔁 Corda de pular: séries de 1 min + 20s descanso</div>
-  </div>`;
- pag.appendChild(cb);
  const av=document.createElement('p');av.className='aviso';
  av.textContent=persistente?'Seu progresso fica salvo neste navegador.':'Atenção: neste ambiente de visualização os dados não são salvos — abra o arquivo no Safari para o histórico persistir.';
  pag.appendChild(av);
@@ -373,10 +411,12 @@ function montarCalendario(){
  let ultimos7=0;
  for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(historico[k])ultimos7++}
  const total=Object.keys(historico).length;
+ const kmMes=Object.keys(historico).filter(d=>d.startsWith(chaveMes)).reduce((a,d)=>a+kmDia(d),0);
  let html=`<div class="stats">
    <div class="stat"><b>${noMes}</b><span>treinos no mês</span></div>
    <div class="stat"><b>${ultimos7}</b><span>últimos 7 dias</span></div>
-   <div class="stat"><b>${total}</b><span>total registrado</span></div></div>
+   <div class="stat"><b>${total}</b><span>total registrado</span></div>
+   <div class="stat"><b>${fmtKm(kmMes)}</b><span>km no mês</span></div></div>
   <div class="calhead"><button id="mesAnt">‹</button><h2>${MESES[calMes]} ${calAno}</h2><button id="mesProx">›</button></div>
   <div class="grade">`;
  ['D','S','T','Q','Q','S','S'].forEach(d=>html+=`<div class="diasem">${d}</div>`);
@@ -385,7 +425,7 @@ function montarCalendario(){
  for(let d=1;d<=diasNoMes;d++){
   const k=chaveMes+'-'+String(d).padStart(2,'0');
   const m=historico[k];
-  html+=`<div class="dia${m?' marcado':''}${k===hoje?' hoje':''}" data-k="${k}"><span>${d}</span>${m?`<span class="letra">${m}</span>`:''}${m==='D'&&store.get('treino_dist_D_'+k)?`<span class="km">${store.get('treino_dist_D_'+k)}km</span>`:''}</div>`;
+  html+=`<div class="dia${m?' marcado':''}${k===hoje?' hoje':''}" data-k="${k}"><span>${d}</span>${m?`<span class="letra">${m}</span>`:''}${kmDia(k)>0?`<span class="km">${fmtKm(kmDia(k))}km</span>`:''}</div>`;
  }
  html+=`</div><p class="legenda">Toque em um dia para registrar ou alternar o treino (A → B → C → D → limpar).<br>Letra verde = treino concluído naquele dia.</p>`;
  pag.innerHTML=html;

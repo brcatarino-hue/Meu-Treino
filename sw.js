@@ -1,4 +1,4 @@
-const CACHE = 'meu-treino-v4';
+const CACHE = 'meu-treino-v5';
 const BASE = '/Meu-Treino';
 const ARQUIVOS = [
   BASE + '/index.html',
