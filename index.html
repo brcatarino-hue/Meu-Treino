@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="BRC">
+<meta name="apple-mobile-web-app-title" content="Saúde">
 <meta name="theme-color" content="#232838">
-<title>BRC</title>
+<title>Saúde</title>
 <link rel="manifest" href="/Meu-Treino/manifest.json">
 <link rel="apple-touch-icon" href="/Meu-Treino/icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -139,11 +139,24 @@
   .alim-cor-d{border-left:4px solid var(--ombro)}
   .alim-cor-e{border-left:4px solid var(--costas)}
   .livre-tag{display:inline-block;margin-top:4px;font-size:.65rem;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--ok);color:var(--ok);background:transparent}
+  /* trocas de exercício */
+  .trocas{margin:2px 0 10px}
+  .trocas-t{font-size:.72rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:.72rem;font-weight:600;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer;line-height:1.2}
+  .chip.sel{border-color:var(--gcolor);color:var(--gcolor)}
+  .tag.troca{color:var(--accent);border:1px solid var(--accent);background:transparent}
+  .dist-card{background:var(--card);border:1px solid var(--cardio);border-left:4px solid var(--cardio);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .dist-card h3{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.06em;color:var(--cardio);margin-bottom:8px}
+  .dist-row{display:flex;gap:10px}
+  .dist-row label{flex:1;font-size:.7rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .dist-row input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:1rem;font-family:inherit}
+  .dia .km{font-size:.55rem;color:var(--cardio);line-height:1}
 </style>
 </head>
 <body>
 <header>
-  <h1>BRC</h1>
+  <h1>Saúde</h1>
   <p id="subtitulo">Marque os exercícios e acompanhe sua frequência</p>
 </header>
 <nav id="abas"></nav>
@@ -204,10 +217,47 @@ const dados={
 };
 const dadosD=[
  {n:'Aquecimento leve',dur:'5 min',desc:'Caminhada ou pedalar suave para preparar o sistema cardiovascular.'},
- {n:'Cardio moderado a intenso',dur:'20 min',desc:'Mantenha frequência cardíaca entre 65-80% da máxima.',opcoes:['Esteira: corrida leve (7-10 km/h) ou alternância corrida/caminhada','Bicicleta ergométrica: resistência moderada, cadência constante','Elíptico: ritmo constante, use os braços ativamente','Corda: séries de 1 min pulando + 30s descanso']},
+ {n:'Cardio moderado a intenso',dur:'20 min',desc:'Mantenha frequência cardíaca entre 65-80% da máxima.',opcoes:['Esteira ou rua: corrida leve ou alternância corrida/caminhada, no ritmo que você aguentar','Bicicleta ergométrica: resistência moderada, cadência constante','Elíptico: ritmo constante, use os braços ativamente','Corda: séries de 1 min pulando + 30s descanso']},
  {n:'Intervalo de alta intensidade (opcional)',dur:'5 min',desc:'20s máximo esforço + 40s recuperação × 5 rounds. Somente se já tiver boa base cardiovascular.'},
  {n:'Desaquecimento e alongamento',dur:'5 min',desc:'Reduza o ritmo gradualmente. Alongue panturrilha, quadríceps, isquiotibiais e quadril por 30-45s cada.'},
 ];
+
+
+/* ---------- exercícios equivalentes (troca de equipamento) ---------- */
+const alt=(n,passos,erro)=>({n,passos:passos.split('|'),erro,busca:n+' execução correta'});
+const ALT={
+ 'Supino reto com barra':[alt('Supino reto com halteres','Banco reto, halteres na linha do peito.|Empurre aproximando os halteres no topo e desça alongando o peito.','Não deixe os halteres abrirem demais embaixo.'),alt('Supino reto na máquina (chest press)','Ajuste o banco para a pegada ficar na linha do peito.|Empurre sem tirar as costas do encosto.','Não projete os ombros à frente.'),alt('Flexão de braços com anilha nas costas','Mãos na largura dos ombros, corpo em linha.|Desça o peito ao chão e suba controlando.','Quadril caído ou cotovelos abertos a 90°.')],
+ 'Supino inclinado com halteres':[alt('Supino inclinado com barra','Banco a 30-45°, escápulas retraídas.|Desça à parte alta do peito e empurre.','Não desça a barra no pescoço.'),alt('Supino inclinado na máquina','Ajuste o assento para a pegada ficar no peito alto.|Empurre e retorne devagar.','Não encolha os ombros.'),alt('Crucifixo inclinado com halteres','Cotovelos levemente flexionados, abra em arco.|Feche contraindo o peito.','Descer demais sobrecarrega o ombro.')],
+ 'Remada curvada com barra':[alt('Remada curvada com halteres','Tronco a ~45°, coluna neutra.|Puxe os halteres ao quadril, cotovelos rentes.','Não balance o tronco.'),alt('Remada cavalinho (barra T)','Peito firme no apoio ou tronco inclinado.|Puxe ao abdômen e aperte as escápulas.','Evite impulso da lombar.'),alt('Remada na máquina com apoio no peito','Peito apoiado, ombros longe das orelhas.|Puxe levando os cotovelos para trás.','Não projete a cabeça à frente.')],
+ 'Leg press':[alt('Agachamento no Smith','Pés um pouco à frente da barra.|Desça até ~90° e suba pelo calcanhar.','Joelhos para dentro.'),alt('Hack squat','Costas apoiadas, pés na largura dos ombros.|Desça controlado e suba sem travar os joelhos.','Quadril descolando do encosto.'),alt('Agachamento goblet com halter','Halter junto ao peito, pés na largura dos ombros.|Desça com o tronco ereto e suba pelo calcanhar.','Calcanhar saindo do chão.')],
+ 'Extensão de pernas':[alt('Agachamento búlgaro','Pé de trás apoiado no banco.|Desça verticalmente e suba pela perna da frente.','Joelho da frente colapsando para dentro.'),alt('Sissy squat com apoio','Segure em um apoio e eleve os calcanhares.|Incline o tronco para trás descendo os joelhos.','Não force se sentir dor no joelho.'),alt('Afundo estático com halteres','Passo longo, tronco ereto.|Desça o joelho de trás e suba empurrando o calcanhar da frente.','Passo curto joga o joelho à frente do pé.')],
+ 'Flexão de pernas sentado':[alt('Flexão de pernas deitado','Rolo atrás dos tornozelos, quadril no banco.|Flexione e retorne em 3 segundos.','Levantar o quadril para ganhar carga.'),alt('Flexão de pernas em pé (unilateral)','Quadril alinhado, tronco firme.|Flexione puxando o calcanhar ao glúteo.','Inclinar o tronco para compensar.'),alt('Stiff com halteres','Joelhos semiflexionados e fixos.|Desça rente às pernas com o quadril para trás.','Nunca curve a coluna.')],
+ 'Elevação lateral':[alt('Elevação lateral na polia','Polia baixa, braço oposto, cotovelo levemente flexionado.|Eleve até a linha do ombro e desça devagar.','Balançar o tronco.'),alt('Elevação lateral na máquina','Ajuste o assento: eixo na altura do ombro.|Eleve sem encolher o trapézio.','Subir acima do ombro.'),alt('Elevação lateral sentado com halteres','Sentado, tronco ereto.|Eleve até a linha dos ombros e desça em 3s.','Impulso com o corpo.')],
+ 'Tríceps na corda':[alt('Tríceps na polia com barra reta ou V','Cotovelos colados ao tronco.|Estenda por completo e volte controlando.','Cotovelos avançando.'),alt('Tríceps testa com barra EZ','Deitado, barra sobre a testa.|Flexione só os cotovelos e estenda.','Abrir os cotovelos.'),alt('Mergulho no banco','Mãos no banco, quadril próximo a ele.|Desça até ~90° e suba estendendo os cotovelos.','Ombros subindo perto das orelhas.')],
+ 'Abdominal na polia alta (cable crunch)':[alt('Abdominal na máquina','Ajuste a carga e prenda os pés.|Flexione o tronco contraindo o abdômen.','Puxar com os braços.'),alt('Abdominal com roda (rollout)','Joelhos no chão, abdômen contraído.|Avance até onde mantiver a lombar neutra e volte.','Lombar arqueando.'),alt('Crunch no solo com anilha no peito','Pés apoiados, anilha junto ao peito.|Enrole o tronco e desça devagar.','Puxar o pescoço.')],
+ 'Elevação de pernas suspenso ou no banco':[alt('Elevação de pernas na cadeira romana','Antebraços apoiados, costas no encosto.|Eleve os joelhos enrolando o quadril.','Balançar o corpo.'),alt('Elevação de pernas deitado','Mãos sob o quadril, lombar no chão.|Eleve a 90° e desça sem tocar o chão.','Lombar arqueando.'),alt('Abdominal canivete','Deitado, braços e pernas estendidos.|Una mãos e pés no alto e volte devagar.','Usar impulso.')],
+ 'Prancha com peso nas costas':[alt('Prancha comum','Antebraços no chão, corpo em linha.|Contraia abdômen e glúteos.','Quadril caído.'),alt('Prancha na bola','Antebraços na bola, corpo em linha.|Mantenha o abdômen firme sem balançar.','Quadril alto demais.'),alt('Rollout com roda ou barra','Joelhos no chão, braços estendidos.|Avance e retorne com o abdômen contraído.','Lombar arqueando.')],
+ 'Desenvolvimento com halteres':[alt('Desenvolvimento na máquina','Ajuste o banco: pegadas na linha dos ombros.|Empurre sem arquear a lombar.','Encolher os ombros.'),alt('Desenvolvimento com barra no Smith','Banco a ~80°, barra na altura do queixo.|Empurre até quase estender e desça controlado.','Arquear a lombar.'),alt('Desenvolvimento Arnold','Halteres à frente, palmas para você.|Gire as palmas ao empurrar e volte.','Carga excessiva.')],
+ 'Puxada aberta frontal':[alt('Barra fixa (com ou sem assistência)','Pegada pronada, ombros longe das orelhas.|Suba o peito à barra e desça controlando.','Balançar para subir.'),alt('Puxada na máquina articulada','Ajuste o apoio das coxas.|Puxe levando os cotovelos para baixo.','Inclinar demais o tronco.'),alt('Puxada com pegada neutra (triângulo)','Pegada neutra, leve inclinação.|Puxe ao peito alto e alongue na subida.','Puxar com os braços só.')],
+ 'Remada baixa (triângulo)':[alt('Remada na máquina','Peito apoiado, coluna neutra.|Puxe e aperte as escápulas.','Mover o tronco.'),alt('Remada unilateral com halter (serrote)','Joelho e mão no banco.|Puxe à linha do quadril e desça alongando.','Girar o tronco.'),alt('Remada com barra T','Tronco inclinado, coluna neutra.|Puxe ao abdômen com cotovelos rentes.','Impulso da lombar.')],
+ 'Afundo com halteres':[alt('Afundo no Smith','Passo à frente da barra.|Desça o joelho de trás e suba pelo calcanhar da frente.','Passo curto.'),alt('Passada caminhando','Passos longos alternados.|Desça o joelho de trás sem bater no chão.','Tronco inclinando.'),alt('Agachamento búlgaro','Pé de trás no banco.|Desça verticalmente e suba pela perna da frente.','Joelho para dentro.')],
+ 'Stiff com halteres':[alt('Stiff com barra','Joelhos semiflexionados e fixos.|Desça a barra rente às pernas e suba contraindo os glúteos.','Curvar a coluna.'),alt('Mesa flexora (cadeira ou deitada)','Rolo nos tornozelos.|Flexione ao máximo e volte em 3s.','Tirar o quadril do banco.'),alt('Stiff na polia baixa','Corda ou barra na polia baixa, joelhos semiflexionados.|Quadril para trás e retorne contraindo o glúteo.','Arredondar a lombar.')],
+ 'Hip thrust / elevação pélvica':[alt('Hip thrust na máquina','Ajuste o apoio no quadril.|Suba e segure 1-2s no topo.','Hiperestender a lombar.'),alt('Ponte de glúteos no solo com anilha','Costas no chão, anilha no quadril.|Eleve o quadril e contraia o glúteo.','Empurrar com a lombar.'),alt('Coice na polia','Tornozeleira na polia baixa.|Estenda a perna para trás contraindo o glúteo.','Girar o quadril.')],
+ 'Rosca alternada com halter':[alt('Rosca direta com barra','Cotovelos fixos ao tronco.|Suba e desça controlando.','Balançar o corpo.'),alt('Rosca na polia baixa','Barra ou corda na polia baixa.|Suba sem mover os cotovelos.','Cotovelo avançando.'),alt('Rosca na máquina (scott)','Braços apoiados no banco.|Suba contraindo e desça em 3s.','Soltar o peso na descida.')],
+ 'Rosca martelo':[alt('Rosca martelo na polia com corda','Pegada neutra, cotovelos fixos.|Suba e desça controlando.','Balançar o tronco.'),alt('Rosca martelo cruzada','Halter cruza o peito.|Suba em direção ao ombro oposto.','Cotovelo avançando.'),alt('Rosca inversa com barra','Pegada pronada.|Suba sem mover o cotovelo.','Punho dobrando.')],
+ 'Rotação na polia (woodchop)':[alt('Rotação russa com peso','Sentado, tronco inclinado, pés elevados ou apoiados.|Gire o tronco de um lado ao outro.','Mover só os braços.'),alt('Pallof press','De lado para a polia, mãos ao peito.|Estenda os braços resistindo à rotação.','Deixar o tronco girar.'),alt('Máquina de rotação de tronco','Ajuste a carga e prenda as pernas.|Gire pelo tronco, sem impulso.','Usar os braços.')],
+ 'Abdominal oblíquo (bicicleta)':[alt('Crunch cruzado no solo','Cotovelo ao joelho oposto.|Alterne controlando.','Puxar o pescoço.'),alt('Elevação lateral de tronco no banco romano','Quadril apoiado de lado.|Flexione lateralmente e volte.','Girar o tronco.'),alt('Toque no calcanhar deitado','Joelhos flexionados.|Alterne tocando o calcanhar com a mão.','Levantar demais as costas.')],
+ 'Prancha lateral com elevação de quadril':[alt('Prancha lateral estática','Antebraço no chão, corpo em linha.|Sustente contraindo o oblíquo.','Quadril caindo.'),alt('Crunch lateral na polia','Polia baixa, de lado.|Flexione lateralmente contraindo o oblíquo.','Usar o braço.'),alt('Elevação lateral de pernas deitado','Deitado de lado, corpo em linha.|Eleve as pernas juntas e desça devagar.','Rodar o quadril.')],
+ 'Supino inclinado com barra':[alt('Supino inclinado no Smith','Banco a 30-45°.|Desça à parte alta do peito e empurre.','Barra no pescoço.'),alt('Supino inclinado com halteres','Halteres na linha do peitoral superior.|Empurre aproximando no topo.','Inclinação acima de 45°.'),alt('Supino inclinado na máquina','Ajuste o assento.|Empurre e retorne devagar.','Encolher os ombros.')],
+ 'Puxada fechada frontal':[alt('Puxada com pegada supinada','Pegada na largura dos ombros, palmas para você.|Puxe ao peito alto.','Inclinar demais.'),alt('Barra fixa pegada supinada','Palmas para você.|Suba o queixo acima da barra e desça controlando.','Balançar o corpo.'),alt('Puxada na máquina (pegada fechada)','Ajuste o apoio das coxas.|Puxe cotovelos para baixo.','Encolher os ombros.')],
+ 'Remada máquina ou serrote':[alt('Remada baixa com triângulo','Sentado, coluna neutra.|Puxe ao abdômen e aperte as escápulas.','Balançar o tronco.'),alt('Remada curvada com halteres','Tronco a ~45°.|Puxe os halteres ao quadril.','Impulso da lombar.'),alt('Remada cavalinho','Peito apoiado ou tronco inclinado.|Puxe com cotovelos rentes.','Mover o tronco.')],
+ 'Agachamento (Smith ou livre)':[alt('Agachamento goblet com halter','Halter ao peito.|Desça com tronco ereto e suba pelo calcanhar.','Calcanhar saindo do chão.'),alt('Leg press 45°','Pés na largura dos ombros.|Desça até ~90° e empurre sem travar os joelhos.','Quadril descolando.'),alt('Hack squat','Costas apoiadas.|Desça controlado e suba pelo calcanhar.','Joelhos para dentro.')],
+ 'Pullover no TRX ou polia':[alt('Pullover com halter','Deitado no banco, halter com as duas mãos.|Desça atrás da cabeça com cotovelos levemente flexionados e volte.','Dobrar demais os cotovelos.'),alt('Pulldown com braço reto na polia','Corda ou barra na polia alta.|Puxe em arco até as coxas.','Flexionar os cotovelos.'),alt('Pullover na máquina','Ajuste o assento ao eixo do ombro.|Empurre os cotovelos para baixo.','Encolher os ombros.')],
+ 'Tríceps francês':[alt('Tríceps testa com barra EZ','Deitado, barra sobre a testa.|Flexione só os cotovelos.','Abrir os cotovelos.'),alt('Tríceps na polia acima da cabeça (corda)','De costas para a polia, cotovelos para frente.|Estenda acima da cabeça.','Cotovelos abrindo.'),alt('Tríceps na máquina','Ajuste o assento.|Estenda os cotovelos e volte devagar.','Ombros encolhidos.')],
+ 'Abdominal infra (elevação de pernas deitado)':[alt('Elevação de pernas no banco','Mãos no banco atrás do quadril.|Eleve as pernas e desça devagar.','Lombar arqueando.'),alt('Abdominal infra na máquina','Ajuste a carga.|Eleve os joelhos enrolando o quadril.','Impulso.'),alt('Reverse crunch','Deitado, joelhos a 90°.|Eleve o quadril do chão contraindo o abdômen.','Balançar as pernas.')],
+ 'Mountain climber':[alt('Prancha com toque no ombro','Prancha alta, pés afastados.|Toque o ombro alternando sem girar o quadril.','Quadril girando.'),alt('Burpee sem salto','Agache, jogue os pés para trás e volte.|Levante-se com controle.','Lombar caindo.'),alt('Bicicleta no ar','Deitado, pernas elevadas.|Pedale controlando.','Puxar o pescoço.')],
+ 'Prancha (abdominal isométrico)':[alt('Prancha na bola','Antebraços na bola.|Sustente abdômen firme.','Quadril alto.'),alt('Prancha alta (braços estendidos)','Mãos sob os ombros.|Corpo em linha, abdômen contraído.','Quadril caído.'),alt('Dead bug','Deitado, braços e pernas a 90°.|Estenda braço e perna opostos e alterne.','Lombar descolando do chão.')],
+};
 
 /* ---------- estado ---------- */
 const hojeStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -231,22 +281,30 @@ ordem.forEach(t=>{
  paginas.appendChild(p);
 });
 
-function montarTreino(t){
+function montarTreino(t,abrir){
  const pag=document.getElementById('pag'+t);
  const feitos=new Set(checksHoje[t]||[]);
  const itens=dados[t].itens;
+ const trocas=lerJSON('treino_troca_'+hojeStr(),{});
  pag.innerHTML=`<div class="progresso"><div class="txt"><span>Treino ${t} · ${dados[t].enfase}</span><span id="cont${t}"></span></div><div class="barra"><div id="bar${t}"></div></div></div>`;
- itens.forEach((e,i)=>{
+ itens.forEach((base,i)=>{
+  const alts=ALT[base.n]||[];
+  const sel=trocas[t+'_'+i];
+  const a=(sel!==undefined&&alts[sel])?alts[sel]:null;
+  const e=a?{...base,n:a.n,passos:a.passos,erro:a.erro,busca:a.busca}:base;
   const[gn,gv]=G[e.g];
   const c=document.createElement('div');
-  c.className='card'+(feitos.has(i)?' feito':'');
+  c.className='card'+(feitos.has(i)?' feito':'')+(abrir===i?' aberto':'');
   c.style.setProperty('--gcolor',`var(${gv})`);
   c.innerHTML=`<div class="topo">
     <div class="check">✓</div>
-    <div class="info"><h3>${e.n}</h3><div class="meta"><span class="tag g">${gn}</span><span class="tag">${e.s} ${e.r}</span></div></div>
+    <div class="info"><h3>${e.n}</h3><div class="meta"><span class="tag g">${gn}</span><span class="tag">${e.s} ${e.r}</span>${a?'<span class="tag troca">🔄 trocado</span>':''}</div></div>
     <div class="seta">▶</div></div>
    <div class="detalhe"><ol>${e.passos.map(p=>`<li>${p}</li>`).join('')}</ol>
    <div class="erro"><b>Erro comum:</b> ${e.erro}</div>
+   ${alts.length?`<div class="trocas"><div class="trocas-t">🔄 Sem o equipamento? Troque por um equivalente:</div><div class="chips">
+    <div class="chip${!a?' sel':''}" data-alt="-1">${base.n}</div>
+    ${alts.map((x,k)=>`<div class="chip${sel===k?' sel':''}" data-alt="${k}">${x.n}</div>`).join('')}</div></div>`:''}
    <a class="btnvideo" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.busca)}">▶ Ver demonstração em vídeo</a></div>`;
   c.querySelector('.check').addEventListener('click',()=>{
    const f=new Set(checksHoje[t]||[]);
@@ -257,6 +315,13 @@ function montarTreino(t){
   });
   c.querySelector('.info').addEventListener('click',()=>c.classList.toggle('aberto'));
   c.querySelector('.seta').addEventListener('click',()=>c.classList.toggle('aberto'));
+  c.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+   const v=parseInt(ch.dataset.alt);
+   const tr=lerJSON('treino_troca_'+hojeStr(),{});
+   if(v<0)delete tr[t+'_'+i];else tr[t+'_'+i]=v;
+   store.set('treino_troca_'+hojeStr(),JSON.stringify(tr));
+   montarTreino(t,i);
+  }));
   pag.appendChild(c);
  });
  const btn=document.createElement('button');
@@ -320,7 +385,7 @@ function montarCalendario(){
  for(let d=1;d<=diasNoMes;d++){
   const k=chaveMes+'-'+String(d).padStart(2,'0');
   const m=historico[k];
-  html+=`<div class="dia${m?' marcado':''}${k===hoje?' hoje':''}" data-k="${k}"><span>${d}</span>${m?`<span class="letra">${m}</span>`:''}</div>`;
+  html+=`<div class="dia${m?' marcado':''}${k===hoje?' hoje':''}" data-k="${k}"><span>${d}</span>${m?`<span class="letra">${m}</span>`:''}${m==='D'&&store.get('treino_dist_D_'+k)?`<span class="km">${store.get('treino_dist_D_'+k)}km</span>`:''}</div>`;
  }
  html+=`</div><p class="legenda">Toque em um dia para registrar ou alternar o treino (A → B → C → D → limpar).<br>Letra verde = treino concluído naquele dia.</p>`;
  pag.innerHTML=html;
@@ -329,7 +394,7 @@ function montarCalendario(){
  pag.querySelectorAll('.dia[data-k]').forEach(el=>el.addEventListener('click',()=>{
   const k=el.dataset.k,seq=[undefined,'A','B','C','D'];
   const atual=historico[k];
-  const prox=seq[(seq.indexOf(atual)+1)%4];
+  const prox=seq[(seq.indexOf(atual)+1)%seq.length];
   if(prox===undefined)delete historico[k];else historico[k]=prox;
   salvarHist();montarCalendario();
  }));
@@ -364,6 +429,14 @@ function montarTreinoD(){
   });
   pag.appendChild(c);
  });
+ const dk='treino_dist_D_'+hojeStr(),tk='treino_tempo_D_'+hojeStr();
+ const dc=document.createElement('div');dc.className='dist-card';
+ dc.innerHTML=`<h3>🏃 Registro da corrida</h3><div class="dist-row">
+  <label>Distância (km)<input id="distD" type="text" inputmode="decimal" autocomplete="off" placeholder="ex: 3,5" value="${store.get(dk)||''}"></label>
+  <label>Tempo total (min)<input id="tempoD" type="text" inputmode="decimal" autocomplete="off" placeholder="opcional" value="${store.get(tk)||''}"></label></div>`;
+ pag.appendChild(dc);
+ dc.querySelector('#distD').addEventListener('input',ev=>store.set(dk,ev.target.value.replace(',','.')));
+ dc.querySelector('#tempoD').addEventListener('input',ev=>store.set(tk,ev.target.value.replace(',','.')));
  const btn=document.createElement('button');
  btn.className='btnconcluir';btn.id='fimD';
  btn.addEventListener('click',()=>{historico[hojeStr()]='D';salvarHist();ativar('CAL')});
@@ -471,8 +544,6 @@ function montarRotina(){
 
 /* ---------- alimentação ---------- */
 const REFEICOES=[
- {id:'supl_manha',emoji:'💊',titulo:'Fórmula 1 (manhã)',hora:'Ao acordar · com 200mL de água',cor:'alim-cor-a',
-  itens:['Fórmula 1 anti-inflamatória — 1 cápsula com água'],obs:'Tomar antes do café da manhã, em jejum.'},
  {id:'desjejum',emoji:'🌅',titulo:'Desjejum',hora:'~06:00 · quando sentir fome',cor:'alim-cor-b',
   itens:['PROTEÍNA (escolha 1): 3 ovos (mexidos, omelete, cozidos) | Iogurte natural integral + 10g whey | 2 ovos + 20g queijo minas','CARBOIDRATO (escolha 1): 150g vegetais de baixo amido | 150g mamão/frutas vermelhas/melão/banana | 1-2 fatias pão integral (máx 2x/semana)','☕ Café puro 150-200mL (opcional) — adoçar só com xilitol, eritritol ou stevia'],obs:'💧 1L de água ao longo da manhã. Não é obrigatório comer assim que acordar — espere a fome.'},
  {id:'almoco',emoji:'🍽️',titulo:'Almoço',hora:'~12:00',cor:'alim-cor-c',
@@ -481,8 +552,6 @@ const REFEICOES=[
   itens:['PROTEÍNA (escolha 1): 2 ovos | Iogurte natural integral | 70g frango/carne magra | 15g whey protein','OU OPÇÃO (escolha 1): 100-150g vegetais de baixo amido | 100-150g frutas (mamão, melão, banana, maçã…) | 20g oleaginosas (castanhas, amêndoas, nozes) | 50g abacate'],obs:'Refeição opcional — em dias de pouca fome, pode ir direto para o jantar. Pode fracionar ao longo da tarde.'},
  {id:'jantar',emoji:'🌙',titulo:'Jantar',hora:'~18:30-20:00',cor:'alim-cor-e',
   itens:['PROTEÍNA: 4 ovos (Seg a Qui) | 140g frango/peixe/carne (Sex a Dom) | 2 ovos + 110g frango/carne/peixe','🥦 Vegetais de baixo amido à vontade — base da refeição','AMIDO (2x/semana, mesmos dias do almoço): 150g batata/mandioca ou lentilha/quinoa | 40g aveia'],obs:'Sem sobremesas açucaradas. Se usar sopa, faça só com vegetais de baixo amido.'},
- {id:'supl_noite',emoji:'💊',titulo:'Fórmula 2 (antes de dormir)',hora:'Antes de dormir · com 200mL de água',cor:'alim-cor-a',
-  itens:['Fórmula 2 blend vitaminas e minerais — 1 cápsula com água'],obs:'Tomar imediatamente antes de deitar.'},
 ];
 
 let alimentacaoDiaOffset=0;

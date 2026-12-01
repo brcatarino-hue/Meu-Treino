@@ -1,6 +1,6 @@
 {
-  "name": "BRC",
-  "short_name": "BRC",
+  "name": "Saúde",
+  "short_name": "Saúde",
   "description": "App de rotina, treino e alimentação",
   "start_url": "/Meu-Treino/index.html",
   "scope": "/Meu-Treino/",
