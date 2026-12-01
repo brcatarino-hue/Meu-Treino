@@ -750,9 +750,14 @@ ativar('A');
 </script>
 <script>
 if('serviceWorker' in navigator){
+  const tinhaSW=!!navigator.serviceWorker.controller;
+  let recarregou=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(tinhaSW&&!recarregou){recarregou=true;location.reload()}
+  });
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('sw.js')
-      .then(r=>console.log('SW registrado:',r.scope))
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
+      .then(r=>r.update())
       .catch(e=>console.log('SW erro:',e));
   });
 }
